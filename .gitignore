@@ -8,6 +8,16 @@ coverage/
 # Data
 data/
 
+# Backup / temp package files
+package copy.json
+package copy.*.json
+*.tmp
+*.bak
+
+# Verification scratch files
+verify-*.js
+debug-*.js
+
 # Misc
 .DS_Store
 Thumbs.db

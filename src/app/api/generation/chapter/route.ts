@@ -42,6 +42,7 @@ import { ValidationCheck } from '@/types/validation';
 import { GenerationError, ValidationError, formatErrorResponse } from '@/lib/utils/error-handler';
 import { chapterStorage } from '@/lib/storage';
 import { PlotMode } from '@/lib/plot/types';
+import { parseGenerateChapterRequest } from '@/lib/validation/schemas/chapter-request';
 
 // === ServiceContainer統合版のクラス型定義 ===
 import type { MemoryManager } from '@/lib/memory/core/memory-manager';
@@ -132,7 +133,27 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     }
 
     // === リクエストの解析と検証 ===
-    const requestData = await request.json() as GenerateChapterRequest;
+    let rawBody: unknown;
+    try {
+      rawBody = await request.json();
+    } catch (parseError) {
+      logger.warn('[ServiceContainer統合API] Invalid JSON body', {
+        error: parseError instanceof Error ? parseError.message : String(parseError),
+      });
+      throw new ValidationError('Request body must be valid JSON');
+    }
+
+    const parsed = parseGenerateChapterRequest(rawBody);
+    if (!parsed.ok) {
+      logger.warn('[ServiceContainer統合API] Request validation failed', {
+        issues: parsed.errors,
+      });
+      const detail = parsed.errors
+        .map((e) => `${e.path}: ${e.message}`)
+        .join('; ');
+      throw new ValidationError(`Invalid request payload: ${detail}`);
+    }
+    const requestData: GenerateChapterRequest = parsed.data;
     const chapterNumber = parseInt(request.nextUrl.searchParams.get('chapterNumber') || '1');
 
     logger.debug('[ServiceContainer統合API] Request parsed', {

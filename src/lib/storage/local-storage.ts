@@ -99,41 +99,56 @@ export class LocalStorageProvider implements StorageProvider {
 
     /**
      * ファイルパスを完全なパスに変換
-     * 
+     *
      * 相対パスをベースディレクトリからの完全なパスに変換します。
-     * 
+     * パストラバーサル攻撃を防ぐため、解決後のパスがベースディレクトリの
+     * 外側に位置する場合は例外をスローします。
+     *
      * @private
      * @param {string} filePath - 相対パス
-     * @returns {string} 完全なパス
-     * 
+     * @returns {string} ベースディレクトリ配下に解決された完全なパス
+     *
+     * @throws {Error} ベースディレクトリ外の解決になる場合
+     *
      * @usage
      * // 内部的な使用方法
      * const fullPath = this.getFullPath('path/to/file.txt');
-     * 
+     *
      * @call-flow
-     * 1. path.joinを使用してベースディレクトリと相対パスを結合
-     * 2. 結合されたパスを返却
-     * 
+     * 1. 入力を絶対パスへ正規化（path.resolve + baseDir）
+     * 2. baseDir自体も絶対パスへ正規化
+     * 3. path.relative で baseDir からの相対パスを算出
+     * 4. '..' で始まる（=ベース外）なら例外
+     * 5. 安全な絶対パスを返却
+     *
      * @called-by
-     * - readFile - 読み込むファイルの完全パスを取得
-     * - writeFile - 書き込むファイルの完全パスを取得
-     * - listFiles - 一覧を取得するディレクトリの完全パスを取得
-     * - fileExists - 存在確認するファイルの完全パスを取得
-     * - directoryExists - 存在確認するディレクトリの完全パスを取得
-     * - createDirectory - 作成するディレクトリの完全パスを取得
-     * - deleteFile - 削除するファイルの完全パスを取得
+     * - readFile / writeFile / listFiles / fileExists /
+     *   directoryExists / createDirectory / deleteFile
      */
     private getFullPath(filePath: string): string {
-        // パス区切り文字を統一 (OSに関係なくスラッシュに統一)
-        const normalizedPath = filePath.replace(/\\/g, '/');
-        
-        // パスが既にベースディレクトリで始まっているかチェック
-        if (normalizedPath.startsWith(this.baseDir.replace(/\\/g, '/'))) {
-            return normalizedPath;
+        if (typeof filePath !== 'string') {
+            throw new Error('filePath must be a string');
         }
-        
-        // path.joinを使用してパスを正しく結合
-        return path.join(this.baseDir, normalizedPath);
+
+        const baseDirAbsolute = path.resolve(this.baseDir);
+
+        const normalizedInput = filePath.replace(/\\/g, '/');
+        const candidateAbsolute = path.isAbsolute(normalizedInput)
+            ? path.resolve(normalizedInput)
+            : path.resolve(baseDirAbsolute, normalizedInput);
+
+        const relative = path.relative(baseDirAbsolute, candidateAbsolute);
+
+        if (relative.startsWith('..') || path.isAbsolute(relative)) {
+            logger.warn('Path traversal attempt blocked by LocalStorageProvider', {
+                baseDir: baseDirAbsolute,
+                requested: filePath,
+                resolved: candidateAbsolute,
+            });
+            throw new Error(`Path traversal detected: '${filePath}' escapes base directory`);
+        }
+
+        return candidateAbsolute;
     }
 
     /**
