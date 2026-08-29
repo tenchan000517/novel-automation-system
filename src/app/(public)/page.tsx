@@ -1,4 +1,4 @@
-// src/app/(public)/page.tsx
+import Link from 'next/link';
 import { LatestChapters } from '@/components/public/latest-chapters';
 import { CharacterSpotlight } from '@/components/public/character-spotlight';
 import { StoryProgress } from '@/components/public/story-progress';
@@ -15,12 +15,12 @@ export default function HomePage() {
             毎日更新される小説をお楽しみください
           </p>
           <div className="flex justify-center gap-4">
-            <a href="/chapters/latest" className="px-6 py-3 bg-white text-indigo-600 font-semibold rounded-md shadow hover:bg-indigo-50 transition">
+            <Link href="/chapters/latest" className="px-6 py-3 bg-white text-indigo-600 font-semibold rounded-md shadow hover:bg-indigo-50 transition">
               最新話を読む
-            </a>
-            <a href="/about" className="px-6 py-3 bg-indigo-700 text-white font-semibold rounded-md shadow hover:bg-indigo-800 transition">
+            </Link>
+            <Link href="/about" className="px-6 py-3 bg-indigo-700 text-white font-semibold rounded-md shadow hover:bg-indigo-800 transition">
               詳細を見る
-            </a>
+            </Link>
           </div>
         </div>
       </section>

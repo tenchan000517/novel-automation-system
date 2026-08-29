@@ -1,0 +1,55 @@
+import { z } from 'zod';
+
+export const characterSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  shortNames: z.array(z.string()).optional(),
+  type: z.enum(['MAIN', 'SUB', 'MOB']),
+  description: z.string().optional(),
+  personality: z.object({
+    traits: z.array(z.string()).optional(),
+    speechPatterns: z.array(z.string()).optional(),
+    quirks: z.array(z.string()).optional(),
+    values: z.array(z.string()).optional(),
+  }).optional(),
+  appearance: z.object({
+    age: z.number().int().nonnegative().optional(),
+    gender: z.string().optional(),
+    height: z.number().int().nonnegative().optional(),
+    bodyType: z.string().optional(),
+    hairColor: z.string().optional(),
+    eyeColor: z.string().optional(),
+    distinguishingFeatures: z.array(z.string()).optional(),
+    clothingStyle: z.string().optional(),
+  }).optional(),
+  backstory: z.object({
+    summary: z.string().optional(),
+    significantEvents: z.array(z.string()).optional(),
+    origin: z.string().optional(),
+    trauma: z.array(z.string()).optional(),
+    detailedHistory: z.string().optional(),
+    motivations: z.string().optional(),
+    secrets: z.string().optional(),
+  }).optional(),
+  state: z.object({
+    isActive: z.boolean().optional(),
+    emotionalState: z.enum(['HAPPY', 'SAD', 'ANGRY', 'FEARFUL', 'DETERMINED', 'CONFUSED', 'NEUTRAL']).optional(),
+    developmentStage: z.number().int().nonnegative().optional(),
+    lastAppearance: z.number().int().nonnegative().optional(),
+    parameters: z.array(z.any()).optional(),
+    skills: z.array(z.any()).optional(),
+    activeGrowthPlanId: z.string().optional(),
+  }).optional(),
+  history: z.object({
+    appearances: z.array(z.any()).optional(),
+    developmentPath: z.array(z.any()).optional(),
+    interactions: z.array(z.any()).optional(),
+  }).optional(),
+  relationships: z.array(z.any()).optional(),
+  metadata: z.object({
+    createdAt: z.string().datetime().optional(),
+    lastUpdated: z.string().datetime().optional(),
+    version: z.number().int().nonnegative().optional(),
+    tags: z.array(z.string()).optional(),
+  }).optional(),
+});

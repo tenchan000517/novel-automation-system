@@ -1,5 +1,7 @@
 # Auto Novel System
 
+![CI](https://github.com/your-organization/novel-automation-system/actions/workflows/ci.yml/badge.svg)
+
 Auto Novel Systemは、AI（Gemini API）を活用して高品質な小説を自動生成・管理・公開するためのプラットフォームです。本システムは、物語設定・キャラクター設定・プロットを基に、毎日8000文字程度の小説を自動的に生成し、一貫性のある魅力的な物語を作り出します。
 
 ## 主要機能
@@ -46,6 +48,16 @@ yarn install
 cp .env.example .env.local
 # .env.localファイルを編集して必要な環境変数を設定
 ```
+### 環境変数の詳細
+
+- `MAX_RPM`: APIスロットリングの1分間最大リクエスト数（デフォルト: 50）
+- `MAX_BACKOFF_MS`: APIスロットリングの最大バックオフ時間（ミリ秒、デフォルト: 60000）
+- `QUEUE_BATCH_MS`: リクエストキューのバッチ処理間隔（ミリ秒、デフォルト: 2000）
+- `LOG_LEVEL`: ログレベル（debug, info, warn, error、デフォルト: development時は debug、production時は info）
+- `SERVICE_NAME`: ロガーのサービス名（デフォルト: auto-novel-system）
+- `LOG_CONSOLE`: コンソール出力を有効にするか（true/false、デフォルト: true）
+
+そして、`.env.example`を参照して`.env.local`を作成し、必要に応じて値を調整してください。
 
 ### 開発サーバーの起動
 
@@ -740,3 +752,20 @@ Auto Novel Systemへの貢献を歓迎します。コントリビューション
 ## お問い合わせ
 
 質問や提案がある場合は、GitHub Issuesでお問い合わせください。# novel
+
+## リモート設定
+
+リモートリポジトリを設定するには：
+
+```bash
+git remote add origin <リポジトリURL>
+git branch -M main
+git push -u origin main
+```
+
+## 開発フロー
+
+- フィーチャーブランチは `develop` から切る: `git checkout -b feature/xxx`
+- 開発完了後、`develop` へプルリクエストを作成
+- プルリクエストは少なくとも1名のレビュー後にマージ
+- マージ後は `git fetch && git checkout develop && git pull` で最新状態に保つ

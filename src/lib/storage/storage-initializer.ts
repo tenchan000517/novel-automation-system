@@ -8,6 +8,8 @@
 
 import { StorageProvider } from './types';
 import { logger } from '../utils/logger';
+import { validate } from '../validation/validate-config';
+import { systemConfigSchema } from '../validation/schemas/system-config';
 
 /**
  * 必要なディレクトリ構造の定義
@@ -160,11 +162,14 @@ export class StorageInitializer {
             // ディレクトリ構造の作成
             await this.createDirectoryStructure();
             
-            // デフォルトファイルの作成
-            await this.createDefaultFiles();
-            
-            // 初期化状態の検証
-            await this.verifyInitialization();
+// デフォルトファイルの作成
+             await this.createDefaultFiles();
+             
+             // システム設定のバリデーション
+             await this.validateSystemConfig();
+             
+             // 初期化状態の検証
+             await this.verifyInitialization();
             
             logger.info('Storage initialization completed successfully');
         } catch (error) {
@@ -353,13 +358,41 @@ export class StorageInitializer {
             missingFiles: missingFiles.length
         });
 
-        return {
-            status,
-            missingDirectories,
-            missingFiles,
-            recommendations
-        };
+return {
+             status,
+             missingDirectories,
+             missingFiles,
+             recommendations
+         };
+     }
+     /**
+     * Validate system configuration file
+     */
+    private async validateSystemConfig(): Promise<void> {
+        const filePath = 'data/metadata/system-config.json';
+        const exists = await this.storage.fileExists(filePath);
+        if (!exists) {
+            logger.warn('System config file not found, skipping validation');
+            return;
+        }
+        const content = await this.storage.readFile(filePath);
+        let json: unknown;
+        try {
+            json = JSON.parse(content);
+        } catch (e) {
+            logger.error('Failed to parse system config JSON', { error: e });
+            throw new Error(`Invalid JSON in system config file: ${filePath}`);
+        }
+        try {
+            validate(systemConfigSchema, json);
+            logger.debug('System config validation passed');
+        } catch (e) {
+            logger.error('System config validation failed', { error: e });
+            throw new Error(`System config validation failed: ${e instanceof Error ? e.message : String(e)}`);
+        }
     }
+
+
 }
 
 /**
