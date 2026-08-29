@@ -6,6 +6,7 @@
  * 🔧 適切なPromise resolve/reject処理を実装
  */
 import { logger } from '../utils/logger';
+import { getNumberEnv } from '../../config/env';
 
 export enum RequestPriority {
   HIGH = 'high',
@@ -26,7 +27,7 @@ export class APIThrottler {
   private static instance: APIThrottler;
   private requestsInWindow: number = 0;
   private windowStartTime: number = Date.now();
-  private maxRequestsPerMinute: number = 50;
+  private maxRequestsPerMinute: number = getNumberEnv('MAX_RPM', 50);
 
   // 🔧 修正: 型定義を適用
   private waitingRequests: QueuedRequest[] = [];
@@ -232,7 +233,7 @@ export class APIThrottler {
     // 指数バックオフを適用
     this.backoffTime = Math.min(
       2000 * Math.pow(2, this.errorCount - 1) + Math.random() * 1000,
-      60000 // 最大1分
+      getNumberEnv('MAX_BACKOFF_MS', 60000) // 最大1分
     );
 
     logger.warn(`Rate limit hit! Backing off for ${this.backoffTime}ms. Error count: ${this.errorCount}`);

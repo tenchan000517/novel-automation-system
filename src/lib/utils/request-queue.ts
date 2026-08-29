@@ -1,6 +1,7 @@
 // src/lib/utils/enhanced-request-queue.ts
 import { APIThrottler, RequestPriority } from './api-throttle';
 import { logger } from '../utils/logger';
+import { getNumberEnv } from '../../config/env';
 
 export interface QueuedRequest<T> {
   requestFn: () => Promise<T>;
@@ -20,7 +21,7 @@ export class RequestQueue {
   private paused: boolean = false;
   private batchSize: number = 1;
   private batchingEnabled: boolean = false;
-  private batchInterval: number = 2000;
+  private batchInterval: number = getNumberEnv('QUEUE_BATCH_MS', 2000);
   private batchTimer: NodeJS.Timeout | null = null;
 
   private constructor() {

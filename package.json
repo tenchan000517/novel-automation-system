@@ -17,7 +17,12 @@
     "test:integration": "jest --testPathPattern=tests/integration",
     "test:e2e": "playwright test",
     "test:performance": "jest --testPathPattern=tests/performance",
-    "test:all": "jest && playwright test"
+    "test:all": "jest && playwright test",
+    "prepare": "node node_modules/husky/bin.js install"
+  },
+  "lint-staged": {
+    "*.{ts,tsx}": "eslint --fix",
+    "*.{js,jsx}": "eslint --fix"
   },
   "dependencies": {
     "@google/generative-ai": "^0.24.1",
@@ -61,6 +66,8 @@
     "prettier": "^3.5.3",
     "tailwindcss": "^4",
     "ts-jest": "^29.3.2",
-    "typescript": "^5"
+    "typescript": "^5",
+    "husky": "^9.1.7",
+    "lint-staged": "^15.2.2"
   }
 }
