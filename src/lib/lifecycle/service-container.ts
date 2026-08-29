@@ -1,6 +1,7 @@
 // src/lib/lifecycle/service-container.ts (CharacterManager独立初期化対応・P5-2対応)
 
 import { logger } from '../utils/logger';
+import { defaultMemoryManagerConfig } from '@/lib/memory/core/default-config';
 import { 
     InitializationTier, 
     ServiceMetadata, 
@@ -112,86 +113,8 @@ export class ServiceContainer {
     this.register('memoryManager', async () => {
       const { MemoryManager } = await import('@/lib/memory/core/memory-manager');
 
-      const config = {
-        // 記憶階層設定
-        shortTermConfig: {
-          maxChapters: 10,
-          cacheEnabled: true,
-          autoCleanupEnabled: true,
-          cleanupIntervalMinutes: 30,
-          maxRetentionHours: 72
-        },
 
-        // 新機能対応のmidTermConfig
-        midTermConfig: {
-          maxAnalysisResults: 100,
-          enableEvolutionTracking: true,
-          enableProgressionAnalysis: true,
-          qualityThreshold: 0.8,
-
-          // 新機能（必須）
-          enableCrossComponentAnalysis: true,
-          enableRealTimeQualityMonitoring: true,
-          enablePerformanceOptimization: true
-        },
-
-        longTermConfig: {
-          enableAutoLearning: true,
-          consolidationInterval: 30,
-          archiveOldData: true,
-          enablePredictiveAnalysis: true,
-          qualityThreshold: 0.8
-        },
-
-        // 統合システム設定
-        integrationEnabled: true,
-        enableQualityAssurance: true,
-        enableAutoBackup: true,
-        enablePerformanceOptimization: true,
-        enableDataMigration: false,
-
-        // パフォーマンス設定
-        cacheSettings: {
-          sizeLimit: 100, // MB
-          entryLimit: 1000,
-          cleanupInterval: 300000 // 5分
-        },
-
-        optimizationSettings: {
-          enablePredictiveAccess: true,
-          enableConsistencyValidation: true,
-          enablePerformanceMonitoring: true
-        },
-
-        // 品質保証設定
-        qualityAssurance: {
-          enableRealTimeMonitoring: true,
-          enablePredictiveAnalysis: true,
-          enableAutomaticRecovery: true,
-          checkInterval: 60000, // 1分
-          alertThresholds: {
-            dataIntegrity: 0.9,
-            systemStability: 0.7,
-            performance: 0.8,
-            operationalEfficiency: 0.75
-          }
-        },
-
-        // バックアップ設定
-        backup: {
-          enabled: true,
-          schedule: {
-            fullBackupInterval: 24, // 24時間
-            incrementalInterval: 4, // 4時間
-            maxBackupCount: 10,
-            retentionDays: 7
-          },
-          compression: {
-            enabled: true,
-            level: 6
-          }
-        }
-      };
+        const config = { ...defaultMemoryManagerConfig };
 
       const memoryManager = new MemoryManager(config);
       await memoryManager.initialize();

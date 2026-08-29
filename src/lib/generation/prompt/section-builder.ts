@@ -7,7 +7,7 @@
 import { logger } from '@/lib/utils/logger';
 import { PromptFormatter } from './prompt-formatter';
 import { TemplateManager } from './template-manager';
-import { GenerationContext } from '@/types/generation';
+import { GenerationContext, ExpressionAlternatives } from '@/types/generation';
 import { LearningJourneySystem } from '@/lib/learning-journey';
 import {
     LearningStage,
@@ -809,7 +809,7 @@ export class SectionBuilder {
         return content;
     }
 
-    private buildDynamicExpressionAlternatives(alternativeExpressions: any, integratedData: RevolutionaryIntegratedData, detailLevel: string): string {
+    private buildDynamicExpressionAlternatives(alternativeExpressions: ExpressionAlternatives, integratedData: RevolutionaryIntegratedData, detailLevel: string): string {
         let content = '\n### 動的表現多様化\n';
         
         const categories = Object.keys(alternativeExpressions);
@@ -1377,7 +1377,7 @@ export class SectionBuilder {
         return basicStyleSection;
     }
 
-    public buildExpressionAlternativesSection(context: any, genre: string): string {
+    public buildExpressionAlternativesSection(context: GenerationContext, genre: string): string {
         if (!context.alternativeExpressions || Object.keys(context.alternativeExpressions).length === 0) {
             return '';
         }

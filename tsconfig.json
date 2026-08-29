@@ -27,6 +27,6 @@
     "strictNullChecks": true,
     "strictFunctionTypes": true
   },
-  "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts"],
-  "exclude": ["node_modules"]
+  "include": ["next-env.d.ts", "src/**/*.ts", "src/**/*.tsx", "tests/**/*.ts", "tests/**/*.tsx", ".next/types/**/*.ts"],
+  "exclude": ["node_modules", "v2", "coverage", "dist", ".next"]
 }

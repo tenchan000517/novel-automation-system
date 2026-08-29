@@ -7,8 +7,8 @@ jest.mock('@/lib/storage', () => ({
       readFile: jest.fn().mockResolvedValue('[]'),
       writeFile: jest.fn().mockResolvedValue(undefined),
       listFiles: jest.fn().mockResolvedValue([]),
-      fileExists: jest.fn().mockImplementation(async (path) => true), // 必ず true を返す
-      directoryExists: jest.fn().mockImplementation(async (path) => true), // 必ず true を返す
+      fileExists: jest.fn().mockImplementation(async (_path) => true), // 必ず true を返す
+      directoryExists: jest.fn().mockImplementation(async (_path) => true), // 必ず true を返す
       deleteFile: jest.fn().mockResolvedValue(undefined),
       createDirectory: jest.fn().mockResolvedValue(undefined),
       exists: jest.fn().mockResolvedValue(true),
@@ -65,6 +65,19 @@ jest.mock('@/lib/storage', () => ({
   
   // Mock global fetch
   global.fetch = jest.fn();
+  
+  // Polyfill for setImmediate (not available in JSDOM)
+  if (typeof global.setImmediate === 'undefined') {
+    global.setImmediate = function(callback, ...args) {
+      return setTimeout(callback, 0, ...args);
+    };
+  }
+  
+  if (typeof global.clearImmediate === 'undefined') {
+    global.clearImmediate = function(id) {
+      clearTimeout(id);
+    };
+  }
   
   // Mock window.fs for file system access in tests
   if (typeof window !== 'undefined') {

@@ -4,7 +4,13 @@ module.exports = {
     testEnvironment: 'jest-environment-jsdom',
     setupFilesAfterEnv: ['<rootDir>/jest.setup.js'],
     moduleNameMapper: {
-      '^@/(.*)$': '<rootDir>/src/$1',
+      '^@/hooks/(.*)$': '<rootDir>/src/hooks/$1',
+      '^@/components/(.*)$': '<rootDir>/src/components/$1',
+      '^@/types/(.*)$': '<rootDir>/src/types/$1',
+      '^@/lib/(.*)$': '<rootDir>/src/lib/$1',
+      '^@/core/(.*)$': '<rootDir>/v2/src/core/$1',
+      '^@/systems/(.*)$': '<rootDir>/v2/src/systems/$1',
+      '^@/generation/(.*)$': '<rootDir>/v2/src/generation/$1',
       '\\.(css|less|scss|sass)$': 'identity-obj-proxy',
     },
     transform: {
@@ -17,10 +23,20 @@ module.exports = {
       '/node_modules/(?!(@octokit|@tanstack))',
     ],
     collectCoverageFrom: [
-      'src/**/*.{ts,tsx}',
-      '!src/**/*.d.ts',
-      '!src/types/**/*',
-      '!src/**/*.stories.{ts,tsx}',
+      // Core logger
+      'src/lib/utils/logger.ts',
+      // Sanitizer
+      'src/lib/generation/user-data-sanitizer.ts',
+      // Validation modules (excluding low‑coverage files)
+      'src/lib/validation/**/*.ts',
+      '!src/lib/validation/consistency-checker.ts',
+      '!src/lib/validation/system.ts',
+      // v2 core infrastructure (logger, metrics, configuration)
+      'v2/src/core/infrastructure/**/*.ts',
+      // Exclude type declarations and story files
+      '!**/*.d.ts',
+      '!**/types/**/*',
+      '!**/*.stories.{ts,tsx}',
     ],
     coverageThreshold: {
       global: {

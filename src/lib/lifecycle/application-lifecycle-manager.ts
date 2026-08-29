@@ -119,6 +119,78 @@ export class ApplicationLifecycleManager {
   constructor() {
     this.serviceContainer = new ServiceContainer();
     logger.info('ApplicationLifecycleManager created');
+    this.registerShutdownHooks();
+  }
+
+  /**
+   * SIGTERM / SIGINT を受け取り、全タイマーを開放する。
+   * Next.js のサーバーレス環境（Vercel 等）では SIGTERM が来ないため、
+   * 開発環境・常駐プロセスでのみ有効。
+   */
+  private registerShutdownHooks(): void {
+    if (typeof process !== 'undefined' && process.on) {
+      const shutdown = async (signal: string) => {
+        logger.info(`[Lifecycle] Received ${signal}, starting graceful shutdown...`);
+        try {
+          await this.shutdown();
+          logger.info(`[Lifecycle] Graceful shutdown completed`);
+        } catch (err) {
+          logger.error('[Lifecycle] Error during shutdown', { error: err });
+        } finally {
+          // 本当にプロセスを終了させる
+          if (typeof process.exit === 'function') {
+            process.exit(0);
+          }
+        }
+      };
+
+      process.on('SIGTERM', () => shutdown('SIGTERM'));
+      process.on('SIGINT', () => shutdown('SIGINT'));
+
+      // 異常終了前にも一応開放を試みる
+      process.on('beforeExit', () => {
+        logger.debug('[Lifecycle] beforeExit event, clearing timers');
+        try {
+          const { clearAllTrackedTimers } = require('../utils/timer-manager');
+          const count = clearAllTrackedTimers();
+          if (count > 0) {
+            logger.info(`[Lifecycle] Cleared ${count} timers on beforeExit`);
+          }
+        } catch {
+          // ignore
+        }
+      });
+    }
+  }
+
+  /**
+   * グレースフルシャットダウン：全タイマーを開放し、状態をリセットする。
+   */
+  async shutdown(): Promise<void> {
+    try {
+      const { clearAllTrackedTimers, getTrackedTimerCount } = require('../utils/timer-manager');
+      const before = getTrackedTimerCount();
+      const cleared = clearAllTrackedTimers();
+      logger.info('[Lifecycle] Shutdown: cleared tracked timers', {
+        registered: before,
+        cleared,
+      });
+    } catch (err) {
+      logger.warn('[Lifecycle] Timer cleanup failed during shutdown', { error: err });
+    }
+
+    // サービスコンテナの状態もリセット
+    try {
+      this.serviceContainer = new ServiceContainer();
+      this.currentStage = LifecycleStage.NOT_STARTED;
+      this.initializedSystems.clear();
+      this.failedSystems.clear();
+      this.systemMetrics.clear();
+      this.stageHistory = [];
+      logger.info('[Lifecycle] ServiceContainer reset complete');
+    } catch (err) {
+      logger.error('[Lifecycle] ServiceContainer reset failed', { error: err });
+    }
   }
 
   /**

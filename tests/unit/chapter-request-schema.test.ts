@@ -40,7 +40,10 @@ describe('chapter-request schema', () => {
         });
         expect(r.ok).toBe(false);
         if (!r.ok) {
-            expect(r.errors.some((e) => e.path === 'evil')).toBe(true);
+            const hasUnrecognizedKeysError = r.errors.some(
+                (e) => e.message.toLowerCase().includes('unrecognized')
+            );
+            expect(hasUnrecognizedKeysError).toBe(true);
         }
     });
 

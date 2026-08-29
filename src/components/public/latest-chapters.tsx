@@ -1,4 +1,5 @@
 // src/components/public/latest-chapters.tsx
+import Link from 'next/link';
 import { Chapter } from '@/types/chapters';
 
 // モックデータ（実際の実装では API から取得）
@@ -40,9 +41,9 @@ export const LatestChapters = () => {
     <section className="latest-chapters">
       <div className="flex justify-between items-center mb-6">
         <h2 className="text-2xl font-bold text-gray-900">最新チャプター</h2>
-        <a href="/chapters" className="text-indigo-600 hover:text-indigo-800 font-medium">
+        <Link href="/chapters" className="text-indigo-600 hover:text-indigo-800 font-medium">
           すべて見る
-        </a>
+        </Link>
       </div>
       
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
@@ -51,9 +52,9 @@ export const LatestChapters = () => {
             <div className="p-6">
               <div className="flex justify-between items-start mb-2">
                 <h3 className="text-lg font-bold text-gray-900 hover:text-indigo-600">
-                  <a href={`/chapters/${chapter.metadata?.id}`}>
-                    {chapter.metadata?.title}
-                  </a>
+                  <Link href={`/chapters/${chapter.metadata?.id}`}>
+                    第{chapter.metadata?.number}話: {chapter.metadata?.title}
+                  </Link>
                 </h3>
                 <span className="text-sm font-medium text-gray-500">
                   第{chapter.metadata?.number}章
@@ -64,14 +65,14 @@ export const LatestChapters = () => {
               </p>
               <div className="flex justify-between items-center">
                 <span className="text-sm text-gray-500">
-                  {chapter.metadata?.createdAt?.toLocaleDateString()}
+                  {chapter.metadata?.createdAt ? new Date(chapter.metadata.createdAt).toLocaleDateString() : ''}
                 </span>
-                <a 
+                <Link 
                   href={`/chapters/${chapter.metadata?.id}`}
                   className="text-sm font-medium text-indigo-600 hover:text-indigo-800"
                 >
                   続きを読む →
-                </a>
+                </Link>
               </div>
             </div>
           </div>

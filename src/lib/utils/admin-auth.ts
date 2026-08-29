@@ -1,4 +1,5 @@
 import { NextRequest } from 'next/server';
+import crypto from 'crypto';
 import { AppError } from './error-handler';
 import { logger } from './logger';
 
@@ -55,11 +56,8 @@ export function requireAdminAuth(request: NextRequest): AuthContext {
 
     let equal = false;
     try {
-        // Node 18+ で利用可能
-        const { timingSafeEqual } = require('crypto') as typeof import('crypto');
-        equal = timingSafeEqual(expectedBuf, presentedBuf);
+        equal = crypto.timingSafeEqual(expectedBuf, presentedBuf);
     } catch {
-        // フォールバック：通常の比較（極めて稀）
         equal = expectedBuf.equals(presentedBuf);
     }
 

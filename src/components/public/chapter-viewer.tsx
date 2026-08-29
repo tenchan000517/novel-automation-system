@@ -17,7 +17,7 @@ export const ChapterViewer: React.FC<{ chapter: Chapter }> = ({ chapter }) => {
             第{chapter.metadata.number}章 · 約{chapter.metadata?.wordCount || '8000'}文字
           </div>
           <div className="text-gray-500 text-sm">
-            公開日: {chapter.metadata.createdAt.toLocaleDateString()}
+            公開日: {chapter.metadata.createdAt ? new Date(chapter.metadata.createdAt).toLocaleDateString() : ''}
           </div>
         </div>
       </header>

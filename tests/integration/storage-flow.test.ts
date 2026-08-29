@@ -1,6 +1,6 @@
 import { LocalStorageProvider } from '@/lib/storage/local-storage';
-import { LocalStorageOptions } from '@/lib/storage/types';
-import { join, tmpdir } from 'path';
+import { join } from 'path';
+import { tmpdir } from 'os';
 import { promises as fs } from 'fs';
 
 describe('Storage flow integration', () => {

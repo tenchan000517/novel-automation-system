@@ -6,7 +6,7 @@
  * 🔧 適切なPromise resolve/reject処理を実装
  */
 import { logger } from '../utils/logger';
-import { getNumberEnv } from '../../config/env';
+import { getNumberEnv } from '../config/env';
 
 export enum RequestPriority {
   HIGH = 'high',
@@ -29,19 +29,23 @@ export class APIThrottler {
   private windowStartTime: number = Date.now();
   private maxRequestsPerMinute: number = getNumberEnv('MAX_RPM', 50);
 
-  // 🔧 修正: 型定義を適用
   private waitingRequests: QueuedRequest[] = [];
 
   private processingTimer: NodeJS.Timeout | null = null;
+  private isExecutingQueuedRequest: boolean = false;
   private paused: boolean = false;
   private backoffTime: number = 0;
   private errorCount: number = 0;
+  private windowResetTimer: NodeJS.Timeout | null = null;
 
   private constructor() {
     // 毎分ウィンドウをリセット
-    setInterval(() => {
+    this.windowResetTimer = setInterval(() => {
       this.resetRequestWindow();
     }, 60000);
+    if (typeof this.windowResetTimer.unref === 'function') {
+      this.windowResetTimer.unref();
+    }
   }
 
   public static getInstance(): APIThrottler {
@@ -142,6 +146,7 @@ export class APIThrottler {
   private async processNextRequest(): Promise<void> {
     // 処理条件のチェック
     if (
+      this.isExecutingQueuedRequest ||
       this.waitingRequests.length === 0 ||
       this.requestsInWindow >= this.maxRequestsPerMinute ||
       this.paused
@@ -171,6 +176,7 @@ export class APIThrottler {
     const nextRequest = this.waitingRequests.shift();
     if (!nextRequest) return;
 
+    this.isExecutingQueuedRequest = true;
     try {
       logger.debug(`Processing queued request (${nextRequest.priority}). Remaining queue: ${this.waitingRequests.length}`);
 
@@ -204,6 +210,8 @@ export class APIThrottler {
         // 🔧 実装: その他のエラーの場合はrejectを呼び出し
         nextRequest.reject(error);
       }
+    } finally {
+      this.isExecutingQueuedRequest = false;
     }
 
     // キューが空になった場合はタイマーを停止
@@ -220,10 +228,10 @@ export class APIThrottler {
       errorStr.includes('rate limit') ||
       errorStr.includes('resource exhausted') ||
       errorStr.includes('429') ||
-      errorStr.includes('503') ||              // ← 追加
-      errorStr.includes('overloaded') ||       // ← 追加
+      errorStr.includes('503') ||
+      errorStr.includes('overloaded') ||
       (error.status && error.status === 429) ||
-      (error.status && error.status === 503);  // ← 追加
+      (error.status && error.status === 503);
   }
 
   private handleRateLimitError(): void {
@@ -245,7 +253,7 @@ export class APIThrottler {
     }
 
     // 一定時間後に再開
-    setTimeout(() => {
+    const timer = setTimeout(() => {
       this.paused = false;
       logger.info('API throttler resumed after backoff');
 
@@ -254,6 +262,9 @@ export class APIThrottler {
         this.startQueueProcessing();
       }
     }, this.backoffTime);
+    if (typeof timer.unref === 'function') {
+      timer.unref();
+    }
   }
 
   // 🔧 拡張: デバッグ用の詳細統計

@@ -1,7 +1,7 @@
 // src/lib/utils/enhanced-request-queue.ts
 import { APIThrottler, RequestPriority } from './api-throttle';
 import { logger } from '../utils/logger';
-import { getNumberEnv } from '../../config/env';
+import { getNumberEnv } from '../config/env';
 
 export interface QueuedRequest<T> {
   requestFn: () => Promise<T>;
